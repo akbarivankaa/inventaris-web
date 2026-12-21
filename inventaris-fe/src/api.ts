@@ -1,14 +1,30 @@
+import { clearSession, getToken } from "./auth";
+import type { AuthSession } from "./auth";
 import type { Category, Product, ProductInput } from "./types";
 
 const BASE_URL = "http://localhost:3001";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const headers = new Headers(options?.headers);
+  if (options?.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const token = getToken();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: options?.body ? { "Content-Type": "application/json" } : undefined,
+    headers,
   });
 
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      clearSession();
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
     let message = `Error ${res.status}`;
     try {
       const body = await res.json();
@@ -31,6 +47,17 @@ interface ProductFilter {
 }
 
 export const api = {
+  register: (email: string, password: string) =>
+    request<AuthSession>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  login: (email: string, password: string) =>
+    request<AuthSession>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
   getCategories: () => request<Category[]>("/categories"),
   createCategory: (name: string) =>
     request<Category>("/categories", {

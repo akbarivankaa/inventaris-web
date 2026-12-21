@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "./api";
+import { AuthPage } from "./AuthPage";
+import { clearSession, getSavedUser, getToken, saveSession } from "./auth";
+import type { AuthSession, AuthUser } from "./auth";
 import type { Category, Product, ProductInput } from "./types";
 import "./App.css";
 
@@ -24,7 +27,12 @@ function toMessage(e: unknown) {
   return e instanceof Error ? e.message : "Terjadi kesalahan";
 }
 
-function App() {
+interface DashboardProps {
+  user: AuthUser;
+  onLogout: () => void;
+}
+
+function InventoryDashboard({ user, onLogout }: DashboardProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
@@ -134,7 +142,24 @@ function App() {
 
   return (
     <div className="container">
-      <h1>Inventaris Toko</h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "12px",
+          marginBottom: "16px",
+        }}
+      >
+        <h1 style={{ margin: 0 }}>Inventaris Toko</h1>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <span>{user.email}</span>
+          <button type="button" className="secondary" onClick={onLogout}>
+            Keluar
+          </button>
+        </div>
+      </div>
 
       {error && (
         <div className="error">
@@ -336,6 +361,47 @@ function App() {
       </section>
     </div>
   );
+}
+
+function App() {
+  const [user, setUser] = useState<AuthUser | null>(() =>
+    getToken() ? getSavedUser() : null,
+  );
+  const [authNotice, setAuthNotice] = useState("");
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setAuthNotice("Sesi berakhir, silakan login kembali.");
+      setUser(null);
+    }
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
+  function handleAuthenticated(session: AuthSession) {
+    saveSession(session);
+    setAuthNotice("");
+    setUser(session.user);
+  }
+
+  function handleLogout() {
+    clearSession();
+    setAuthNotice("");
+    setUser(null);
+  }
+
+  if (!user) {
+    return (
+      <AuthPage
+        onAuthenticated={handleAuthenticated}
+        notice={authNotice}
+        onClearNotice={() => setAuthNotice("")}
+      />
+    );
+  }
+
+  return <InventoryDashboard user={user} onLogout={handleLogout} />;
 }
 
 export default App;
