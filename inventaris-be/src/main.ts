@@ -18,4 +18,7 @@ async function bootstrap() {
 
   await app.listen(3001);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Gagal menjalankan server:', error);
+  process.exit(1);
+});
