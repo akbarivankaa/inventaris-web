@@ -110,3 +110,29 @@ Content-Type: application/json
 ### 14. Akses dengan token salah -> 401
 GET {{baseUrl}}/categories
 Authorization: Bearer token-palsu-123
+
+### 15. Akses tanpa token -> 401
+GET {{baseUrl}}/categories
+
+### 16. Registrasi akun khusus pengujian
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "uji.jwt.validate@example.com",
+  "password": "Pengujian123"
+}
+
+### 17. Login akun khusus pengujian
+# @name testLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "uji.jwt.validate@example.com",
+  "password": "Pengujian123"
+}
+
+### 18. Akses kategori dengan token akun pengujian
+GET {{baseUrl}}/categories
+Authorization: Bearer {{testLogin.response.body.accessToken}}
