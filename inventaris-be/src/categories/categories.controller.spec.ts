@@ -28,10 +28,36 @@ describe('CategoriesController', () => {
       ],
     }).compile();
 
-    controller = module.get<CategoriesController>(CategoriesController);
+    controller = module.get<CategoriesController>(
+      CategoriesController,
+    );
   });
 
-  it('should be defined', () => {
+  it('controller berhasil dibuat', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('findAll meneruskan hasil dari service', async () => {
+    const data = [
+      { id: '1', name: 'Minuman' },
+    ];
+
+    categoriesServiceMock.findAll.mockResolvedValue(data);
+
+    await expect(controller.findAll()).resolves.toEqual(data);
+    expect(categoriesServiceMock.findAll).toHaveBeenCalledOnce();
+  });
+
+  it('create meneruskan DTO ke service', async () => {
+    const dto = { name: 'Makanan' };
+
+    categoriesServiceMock.create.mockResolvedValue({
+      id: '1',
+      ...dto,
+    });
+
+    await controller.create(dto);
+
+    expect(categoriesServiceMock.create).toHaveBeenCalledWith(dto);
   });
 });
