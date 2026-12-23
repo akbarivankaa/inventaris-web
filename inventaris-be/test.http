@@ -136,3 +136,34 @@ Content-Type: application/json
 ### 18. Akses kategori dengan token akun pengujian
 GET {{baseUrl}}/categories
 Authorization: Bearer {{testLogin.response.body.accessToken}}
+
+### Test AI Parse Product
+POST http://localhost:3001/ai/parse-product
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3NzVkYzZiMC0xOTZjLTQ0MWQtYmE2MC00NDYwNjdhNzNjYmQiLCJlbWFpbCI6ImJ1ZGlAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgwMTIyOTUsImV4cCI6MTc5ODA5ODY5NX0.DHZxQwNHra2s9yG_4wva7lizfOt6U6VGHhfDZIeZOA4
+Content-Type: application/json
+
+{
+  "text": "Tambahkan produk Mouse Wireless Logitech M170 warna hitam, harga 125000 rupiah, stok awal 20 unit, dan batas minimum stok 5 unit."
+}
+
+### Get Categories
+GET http://localhost:3001/categories
+Authorization: Bearer TOKEN_LOGIN_ANDA
+
+### Create Category
+POST http://localhost:3001/categories
+Authorization: Bearer TOKEN_LOGIN_ANDA
+Content-Type: application/json
+
+{
+  "name": "Aksesori Komputer"
+}
+
+### Test AI Parse Product
+POST http://localhost:3001/ai/parse-product
+Authorization: Bearer TOKEN_LOGIN_ANDA
+Content-Type: application/json
+
+{
+  "text": "Tambahkan produk Mouse Wireless Logitech M170 warna hitam, harga 125000 rupiah, stok awal 20 unit, dan batas minimum stok 5 unit."
+}

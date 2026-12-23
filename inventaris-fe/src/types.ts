@@ -25,3 +25,13 @@ export interface ProductInput {
   minStock: number;
   categoryId: string;
 }
+
+export interface ParsedProduct {
+  name: string;
+  sku: string;
+  description: string;
+  price: number;
+  stock: number;
+  minStock: number;
+  categoryName: string;
+}
