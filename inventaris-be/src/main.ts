@@ -1,3 +1,4 @@
+
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
@@ -8,7 +9,19 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
-  app.enableCors({ origin: 'http://localhost:5173' });
+
+  const corsOrigins = process.env.CORS_ORIGIN
+    ?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin:
+      corsOrigins && corsOrigins.length > 0
+        ? corsOrigins
+        : 'http://localhost:5173',
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -16,10 +29,14 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(3001);
+  const port = process.env.PORT ?? 3001;
+
+  await app.listen(port, '0.0.0.0');
 }
+
 bootstrap().catch((error: unknown) => {
   console.error('Gagal menjalankan server:', error);
   process.exit(1);
