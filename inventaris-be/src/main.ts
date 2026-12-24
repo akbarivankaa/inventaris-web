@@ -1,6 +1,6 @@
-
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { RequestHandler } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
@@ -8,7 +8,8 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use(helmet());
+  const helmetFactory = helmet as unknown as () => RequestHandler;
+  app.use(helmetFactory());
 
   const corsOrigins = process.env.CORS_ORIGIN
     ?.split(',')
